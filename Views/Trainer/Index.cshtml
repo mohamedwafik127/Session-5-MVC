@@ -1,0 +1,80 @@
+@model IEnumerable<TrainerViewModel>
+@{
+    ViewData["Title"] = "Trainers";
+}
+@if (TempData["SuccessMessage"] is not null || TempData["ErrorMessage"] is not null)
+{
+    <div class="toasts" role="status" aria-live="polite">
+        @if (TempData["SuccessMessage"] is not null)
+        {
+            <div class="toast-r"><i class="bi bi-check-circle-fill"></i><span>@TempData["SuccessMessage"]</span><button type="button" aria-label="Close">&times;</button></div>
+        }
+        @if (TempData["ErrorMessage"] is not null)
+        {
+            <div class="toast-r error"><i class="bi bi-exclamation-circle-fill"></i><span>@TempData["ErrorMessage"]</span><button type="button" aria-label="Close">&times;</button></div>
+        }
+    </div>
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Trainers</h1>
+        <p class="page-sub">The coaches who run the gym's sessions.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn-r btn-primary-r" asp-action="Create"><i class="bi bi-person-plus"></i> Add trainer</a>
+    </div>
+</div>
+
+<div class="card-r">
+    @if (!Model.Any())
+    {
+        <div class="empty">
+            <div class="empty-icon"><i class="bi bi-person-badge"></i></div>
+            <h3>No trainers yet</h3>
+            <p>Add a trainer so you can schedule sessions.</p>
+            <a class="btn-r btn-primary-r" asp-action="Create"><i class="bi bi-person-plus"></i> Add trainer</a>
+        </div>
+    }
+    else
+    {
+        <div class="toolbar">
+            <div class="search">
+                <i class="bi bi-search"></i>
+                <input type="search" placeholder="Search by name or specialty" data-search="#trainers-body" aria-label="Search trainers" />
+            </div>
+            <span class="count-pill">@Model.Count() trainers</span>
+        </div>
+        <div class="table-wrap">
+            <table class="table-r">
+                <thead>
+                    <tr>
+                        <th>Trainer</th>
+                        <th>Specialty</th>
+                        <th>Phone</th>
+                        <th>Hired</th>
+                    </tr>
+                </thead>
+                <tbody id="trainers-body">
+                    @foreach (var trainer in Model)
+                    {
+                        <tr data-search-item>
+                            <td>
+                                <div class="person">
+                                    <img class="avatar" src="~/images/default-avatar.png" alt="" />
+                                    <div>
+                                        <span class="person-name">@trainer.Name</span>
+                                        <div class="person-meta">@trainer.Email</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@trainer.Specialty</td>
+                            <td>@trainer.Phone</td>
+                            <td>@trainer.HireDate.ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

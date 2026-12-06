@@ -18,13 +18,15 @@ namespace WebApplication1.Repos.MemberRepos
                         .AsNoTracking()
                         .ToListAsync();
         }
-        public async Task<bool> EmailExistsAsync(string email)
+        public async Task<bool> EmailExistsAsync(string email, int? excludeMemberId = null)
         {
-            return await context.Members.AnyAsync(m => m.Email == email);
+            return await context.Members.AnyAsync(m =>
+                m.Email == email && (excludeMemberId == null || m.ID != excludeMemberId));
         }
-        public async Task<bool> PhoneExistsAsync(string phone)
+        public async Task<bool> PhoneExistsAsync(string phone, int? excludeMemberId = null)
         {
-            return await context.Members.AnyAsync(m => m.Phone == phone);
+            return await context.Members.AnyAsync(m =>
+                m.Phone == phone && (excludeMemberId == null || m.ID != excludeMemberId));
         }
         public async Task AddAsync(Member member)
         {
@@ -39,8 +41,21 @@ namespace WebApplication1.Repos.MemberRepos
             return await context.Members
                                 .AsNoTracking()
                                 .Include(m => m.MemberShips)
-                                    .ThenInclude(ms => ms.Plan)
+                                .ThenInclude(ms => ms.Plan)
                                 .FirstOrDefaultAsync(m => m.ID == id);
+        }
+        public async Task<Member?> GetMemberForUpdateAsync(int id)
+        {
+            return await context.Members.FirstOrDefaultAsync(m => m.ID == id);
+        }
+        public async Task<bool> HasCurrentMembershipAsync(int memberId)
+        {
+            return await context.MemberShips.AnyAsync(ms =>
+                ms.MemberID == memberId && ms.EndDate > DateTime.Now);
+        }
+        public void Remove(Member member)
+        {
+            context.Members.Remove(member);
         }
     }
 }

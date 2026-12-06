@@ -2,7 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using WebApplication1.Data;
 using WebApplication1.Mapping;
 using WebApplication1.Repos.MemberRepos;
+using WebApplication1.Repos.MembershipRepos;
 using WebApplication1.Repos.PlanRepos;
+using WebApplication1.Repos.SessionRepos;
+using WebApplication1.Repos.TrainerRepos;
 using WebApplication1.Services.Classes;
 using WebApplication1.Services.Interfaces;
 
@@ -19,6 +22,12 @@ builder.Services.AddScoped<IplanRepo, PlanRepo>();
 builder.Services.AddScoped<IPlanService, PlanService>();
 builder.Services.AddScoped<IMemberRepo, MemberRepo>();
 builder.Services.AddScoped<IMemberService, MemberService>();
+builder.Services.AddScoped<ISessionRepo, SessionRepo>();
+builder.Services.AddScoped<ISessionService, SessionService>();
+builder.Services.AddScoped<ITrainerRepo, TrainerRepo>();
+builder.Services.AddScoped<ITrainerService, TrainerService>();
+builder.Services.AddScoped<IMembershipRepo, MembershipRepo>();
+builder.Services.AddScoped<IMembershipService, MembershipService>();
 
 builder.Services.AddAutoMapper(cfg =>
 {
