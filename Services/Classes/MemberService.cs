@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using WebApplication1.Models;
+using WebApplication1.Services;
 using WebApplication1.Repos.MemberRepos;
 using WebApplication1.Services.Interfaces;
 using WebApplication1.ViewModels.Member;
@@ -8,13 +9,17 @@ namespace WebApplication1.Services.Classes
 {
     public class MemberService : IMemberService
     {
+        private const string PhotoError = "The photo couldn't be saved. Use a .jpg, .jpeg or .png file up to 5 MB.";
+
         private readonly IMemberRepo memberRepo;
         private readonly IMapper mapper;
+        private readonly IAttachmentService attachmentService;
 
-        public MemberService(IMemberRepo memberRepo, IMapper mapper)
+        public MemberService(IMemberRepo memberRepo, IMapper mapper, IAttachmentService attachmentService)
         {
             this.memberRepo = memberRepo;
             this.mapper = mapper;
+            this.attachmentService = attachmentService;
         }
 
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync()
@@ -47,6 +52,16 @@ namespace WebApplication1.Services.Classes
                 return "Date of birth can't be in the future.";
             }
 
+            string? photoName = null;
+            if (model.PhotoFile != null && model.PhotoFile.Length > 0)
+            {
+                photoName = await UploadPhotoAsync(model.PhotoFile);
+                if (photoName == null)
+                {
+                    return PhotoError;
+                }
+            }
+
             var member = new Member
             {
                 Name = model.Name.Trim(),
@@ -54,6 +69,7 @@ namespace WebApplication1.Services.Classes
                 Phone = phone,
                 DateOfBirth = model.DateOfBirth.Value,
                 Gender = model.Gender!.Value,
+                Photo = photoName,
                 Address = new Address
                 {
                     BuildingNumber = model.BuildingNumber,
@@ -67,13 +83,13 @@ namespace WebApplication1.Services.Classes
             return null;
         }
 
-        public async Task<MemberViewModel?> GetMemberForEditAsync(int id)
+        public async Task<UpdateMemberViewModel?> GetMemberForEditAsync(int id)
         {
             var member = await memberRepo.GetMemberForUpdateAsync(id);
-            return member == null ? null : mapper.Map<MemberViewModel>(member);
+            return member == null ? null : mapper.Map<UpdateMemberViewModel>(member);
         }
 
-        public async Task<string?> UpdateMemberAsync(int id, MemberViewModel model)
+        public async Task<string?> UpdateMemberAsync(int id, UpdateMemberViewModel model)
         {
             var member = await memberRepo.GetMemberForUpdateAsync(id);
             if (member == null)
@@ -93,6 +109,18 @@ namespace WebApplication1.Services.Classes
                 return "This phone number is already registered.";
             }
 
+            var oldPhoto = member.Photo;
+            string? newPhoto = null;
+            if (model.PhotoFile != null && model.PhotoFile.Length > 0)
+            {
+                newPhoto = await UploadPhotoAsync(model.PhotoFile);
+                if (newPhoto == null)
+                {
+                    return PhotoError;
+                }
+                member.Photo = newPhoto;
+            }
+
             member.Email = email;
             member.Phone = phone;
             member.Address.BuildingNumber = model.BuildingNumber;
@@ -100,6 +128,11 @@ namespace WebApplication1.Services.Classes
             member.Address.City = model.City.Trim();
 
             await memberRepo.SaveChangesAsync();
+
+            if (newPhoto != null && !string.IsNullOrEmpty(oldPhoto))
+            {
+                attachmentService.Delete(oldPhoto, PhotoFolders.Members);
+            }
             return default;
         }
 
@@ -119,6 +152,12 @@ namespace WebApplication1.Services.Classes
             memberRepo.Remove(member);
             await memberRepo.SaveChangesAsync();
             return null;
+        }
+
+        private async Task<string?> UploadPhotoAsync(IFormFile file)
+        {
+            await using var stream = file.OpenReadStream();
+            return await attachmentService.UploadAsync(stream, file.FileName, PhotoFolders.Members);
         }
     }
 }

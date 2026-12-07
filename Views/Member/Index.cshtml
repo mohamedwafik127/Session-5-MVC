@@ -62,7 +62,7 @@
                         <tr data-search-item>
                             <td>
                                 <div class="person">
-                                    <img class="avatar" src="~/images/default-avatar.png" alt="" />
+                                    <img class="avatar" src="@(string.IsNullOrEmpty(member.Photo) ? Url.Content("~/images/default-avatar.png") : Url.Action("Picture", "Member", new { name = member.Photo }))" alt="" />
                                     <div>
                                         <a class="person-name" asp-action="Details" asp-route-id="@member.ID">@member.Name</a>
                                         <div class="person-meta">@member.Email</div>

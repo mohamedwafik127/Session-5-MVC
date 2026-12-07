@@ -34,7 +34,15 @@ namespace WebApplication1.Repos.MembershipRepos
                                 .Where(ms => ms.MemberID == memberId && ms.EndDate > DateTime.Now)
                                 .MaxAsync(ms => (DateTime?)ms.EndDate);
         }
+        public async Task<MemberShip?> GetCurrentMembershipByIdAsync(int id)
+        {
+            return await context.MemberShips.FirstOrDefaultAsync(ms => ms.ID == id && ms.EndDate > DateTime.Now);
+        }
 
+        public void Remove(MemberShip membership)
+        {
+            context.MemberShips.Remove(membership);
+        }
         public async Task AddAsync(MemberShip membership)
         {
             await context.MemberShips.AddAsync(membership);

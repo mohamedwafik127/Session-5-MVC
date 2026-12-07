@@ -5,7 +5,7 @@
 }
 <div class="card-r" style="margin-bottom:18px">
     <div class="profile-head">
-        <img class="avatar avatar-lg" src="~/images/default-avatar.png" alt="" />
+        <img class="avatar avatar-lg" src="@(string.IsNullOrEmpty(Model.Photo) ? Url.Content("~/images/default-avatar.png") : Url.Action("Picture", "Member", new { name = Model.Photo }))" alt="" />
         <div>
             <h2>@Model.Name</h2>
             @if (current is not null)
@@ -53,7 +53,12 @@
 </div>
 
 <div class="card-r" style="margin-top:18px">
-    <div class="card-head"><h2>Memberships</h2></div>
+    <div class="card-head">
+        <h2>Memberships</h2>
+        <a class="btn-r btn-primary-r btn-sm-r" asp-controller="Membership" asp-action="Create" asp-route-memberId="@Model.ID">
+            <i class="bi bi-plus-lg"></i> Give a membership
+        </a>
+    </div>
 
     @if (Model.Memberships.Any())
     {
@@ -94,6 +99,9 @@
                 <i class="bi bi-info-circle"></i>
                 <div><strong>No memberships yet.</strong> This member can't attend until they're on a plan.</div>
             </div>
+            <a class="btn-r btn-primary-r" style="margin-top:16px;width:100%" asp-controller="Membership" asp-action="Create" asp-route-memberId="@Model.ID">
+                <i class="bi bi-plus-lg"></i> Give a membership
+            </a>
         </div>
     }
 </div>

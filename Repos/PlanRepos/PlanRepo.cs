@@ -30,7 +30,7 @@ namespace WebApplication1.Repos.PlanRepos
 
         public async Task<bool> HasLiveMembershipsAsync(int planId)
         {
-            return await _context.MemberShips.AnyAsync(m => m.PlanID == planId && m.EndDate >= DateTime.Today);
+            return await _context.MemberShips.AnyAsync(m => m.PlanID == planId && m.EndDate > DateTime.Now);
 
         }
 

@@ -10,7 +10,7 @@
     </div>
 </div>
 
-<form asp-action="Create" method="post" class="card-r form-card">
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="card-r form-card">
 
     <div class="form-section">
         <div class="form-grid">
@@ -40,6 +40,18 @@
                     <option value="">Select gender</option>
                 </select>
                 <span asp-validation-for="Gender"></span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="form-section">
+        <h2 class="form-section-title">Photo</h2>
+        <div class="form-grid">
+            <div class="field full">
+                <label asp-for="PhotoFile"></label>
+                <input asp-for="PhotoFile" type="file" accept=".jpg,.jpeg,.png" class="input-r" />
+                <div class="field-hint">Optional. JPG or PNG, up to 5 MB.</div>
+                <span asp-validation-for="PhotoFile" class="field-error"></span>
             </div>
         </div>
     </div>

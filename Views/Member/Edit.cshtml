@@ -1,4 +1,4 @@
-﻿@model MemberViewModel
+﻿@model UpdateMemberViewModel
 @{
     ViewData["Title"] = "Edit member";
 }
@@ -10,9 +10,10 @@
     </div>
 </div>
 
-<form asp-action="Edit" asp-route-id="@Model.ID" method="post" class="card-r form-card">
+<form asp-action="Edit" asp-route-id="@Model.ID" method="post" enctype="multipart/form-data" class="card-r form-card">
     <input type="hidden" asp-for="ID" />
     <input type="hidden" asp-for="Name" />
+        <input type="hidden" asp-for="Photo" />
     <div asp-validation-summary="ModelOnly" class="form-alert"></div>
 
     <div class="form-section">
@@ -28,6 +29,20 @@
                 <label asp-for="Phone"></label>
                 <input asp-for="Phone" type="tel" maxlength="11" class="input-r" />
                 <span asp-validation-for="Phone" class="field-error"></span>
+            </div>
+        </div>
+    </div>
+
+        <div class="form-section">
+        <h2 class="form-section-title">Photo</h2>
+        <p class="form-section-hint">Choose a new picture to replace the current one. JPG or PNG, up to 5 MB.</p>
+        <div class="form-grid">
+            <div class="field full">
+                <img class="avatar avatar-lg" style="margin-bottom:12px"
+                     src="@(string.IsNullOrEmpty(Model.Photo) ? Url.Content("~/images/default-avatar.png") : Url.Action("Picture", "Member", new { name = Model.Photo }))" alt="" />
+                <label asp-for="PhotoFile"></label>
+                <input asp-for="PhotoFile" type="file" accept=".jpg,.jpeg,.png" class="input-r" />
+                <span asp-validation-for="PhotoFile" class="field-error"></span>
             </div>
         </div>
     </div>

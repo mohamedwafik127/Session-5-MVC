@@ -28,6 +28,7 @@ builder.Services.AddScoped<ITrainerRepo, TrainerRepo>();
 builder.Services.AddScoped<ITrainerService, TrainerService>();
 builder.Services.AddScoped<IMembershipRepo, MembershipRepo>();
 builder.Services.AddScoped<IMembershipService, MembershipService>();
+builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 
 builder.Services.AddAutoMapper(cfg =>
 {
@@ -35,6 +36,21 @@ builder.Services.AddAutoMapper(cfg =>
 });
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    try
+    {
+        var context = scope.ServiceProvider.GetRequiredService<GymDBcontext>();
+        await context.Database.MigrateAsync();
+        await DataSeeder.SeedAsync(context, Path.Combine(app.Environment.ContentRootPath, "Data", "Seed"));
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Migration or seeding failed.");
+    }
+}
 
 if (!app.Environment.IsDevelopment())
 {

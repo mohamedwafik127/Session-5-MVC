@@ -42,6 +42,8 @@ namespace WebApplication1.ViewModels.Member
         public string City { get; set; } = null!;
         [Display(Name = "Join Date")]
         public DateTime JoinDate { get; set; }
+        public string? Photo { get; set; }
+        public IFormFile? PhotoFile { get; set; }
         public List<MemberMembershipViewModel> Memberships { get; set; } = new();
     }
 }

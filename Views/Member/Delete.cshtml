@@ -10,7 +10,7 @@
     <p>Their profile and membership history will be removed. This can't be undone.</p>
 
     <div class="confirm-summary">
-        <img class="avatar" src="~/images/default-avatar.png" alt="" />
+        <img class="avatar" src="@(string.IsNullOrEmpty(Model.Photo) ? Url.Content("~/images/default-avatar.png") : Url.Action("Picture", "Member", new { name = Model.Photo }))" alt="" />
         <div>
             <div class="fw-800">@Model.Name</div>
             <div class="muted" style="font-size:13.5px">@Model.Email · @Model.Phone</div>

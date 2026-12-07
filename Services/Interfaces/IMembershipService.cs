@@ -9,5 +9,7 @@ namespace WebApplication1.Services.Interfaces
         Task<IEnumerable<SelectListItem>> GetMemberOptionsAsync();
         Task<IEnumerable<SelectListItem>> GetPlanOptionsAsync();
         Task<string?> CreateMembershipAsync(CreateMembershipViewModel model);
+        Task<string?> CancelMembershipAsync(int id);
+
     }
 }

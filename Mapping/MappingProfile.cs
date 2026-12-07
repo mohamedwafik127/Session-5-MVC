@@ -45,6 +45,10 @@ namespace WebApplication1.Mapping
                 .ForMember(d => d.MemberName, o => o.MapFrom(s => s.Member.Name))
                 .ForMember(d => d.PlanName, o => o.MapFrom(s => s.Plan.Name));
 
+            CreateMap<Member, UpdateMemberViewModel>()
+                .ForMember(d => d.BuildingNumber, o => o.MapFrom(s => s.Address.BuildingNumber))
+                .ForMember(d => d.Street, o => o.MapFrom(s => s.Address.Street))
+                .ForMember(d => d.City, o => o.MapFrom(s => s.Address.City));
         }
     }
 }

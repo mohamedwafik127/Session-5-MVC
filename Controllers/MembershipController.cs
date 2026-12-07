@@ -19,10 +19,11 @@ namespace WebApplication1.Controllers
             return View(memberships);
         }
 
-        public async Task<IActionResult> Create()
+        public async Task<IActionResult> Create(int? memberId)
         {
             var model = new CreateMembershipViewModel
             {
+                MemberID = memberId,
                 StartDate = DateTime.Today,
                 Members = await membershipService.GetMemberOptionsAsync(),
                 Plans = await membershipService.GetPlanOptionsAsync()
@@ -48,6 +49,19 @@ namespace WebApplication1.Controllers
             model.Members = await membershipService.GetMemberOptionsAsync();
             model.Plans = await membershipService.GetPlanOptionsAsync();
             return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cancel(int id)
+        {
+            var error = await membershipService.CancelMembershipAsync(id);
+            if (error != null)
+                TempData["ErrorMessage"] = error;
+            else
+                TempData["SuccessMessage"] = "Membership cancelled.";
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }

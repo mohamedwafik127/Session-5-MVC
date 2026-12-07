@@ -96,5 +96,26 @@ namespace WebApplication1.Services.Classes
             await membershipRepo.SaveChangesAsync();
             return null;
         }
+
+        public async Task<string?> CancelMembershipAsync(int id)
+        {
+            var membership = await membershipRepo.GetCurrentMembershipByIdAsync(id);
+            if (membership == null)
+            {
+                return "There is no current membership to cancel.";
+            }
+
+            if (membership.StartDate > DateTime.Now)
+            {
+                membershipRepo.Remove(membership);
+            }
+            else
+            {
+                membership.EndDate = DateTime.Now;
+            }
+
+            await membershipRepo.SaveChangesAsync();
+            return null;
+        }
     }
 }

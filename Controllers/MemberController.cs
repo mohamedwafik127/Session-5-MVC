@@ -1,15 +1,19 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using WebApplication1.Services;
 using WebApplication1.Services.Interfaces;
 using WebApplication1.ViewModels.Member;
+
 namespace WebApplication1.Controllers
 {
     public class MemberController : Controller
     {
         private readonly IMemberService memberService;
+        private readonly IAttachmentService attachmentService;
 
-        public MemberController(IMemberService memberService)
+        public MemberController(IMemberService memberService, IAttachmentService attachmentService)
         {
             this.memberService = memberService;
+            this.attachmentService = attachmentService;
         }
 
         public async Task<IActionResult> Index()
@@ -61,7 +65,7 @@ namespace WebApplication1.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit([FromRoute] int id, MemberViewModel model)
+        public async Task<IActionResult> Edit([FromRoute] int id, UpdateMemberViewModel model)
         {
             if (id != model.ID)
                 return BadRequest();
@@ -101,6 +105,15 @@ namespace WebApplication1.Controllers
 
             TempData["SuccessMessage"] = "Member deleted.";
             return RedirectToAction(nameof(Index));
+        }
+
+        public IActionResult Picture(string name)
+        {
+            var file = attachmentService.GetFile(name, PhotoFolders.Members);
+            if (file == null)
+                return NotFound();
+
+            return File(file.Value.Stream, file.Value.ContentType);
         }
     }
 }
